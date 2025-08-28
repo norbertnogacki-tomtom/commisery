@@ -1,4 +1,4 @@
-# Commisery
+# 1. Commisery
 
 Commisery is a package to help check whether given commit messages adhere to [Conventional Commits].
 Specifically, it checks the syntax and some aspects of the semantics.
@@ -11,26 +11,46 @@ from them.
 3. Identifying a subset of common mistakes that render a message useless to your future self or colleagues.
 
 The latter goal usually requires your commit messages to answer these questions:
+
 * **What**: a short summary of _what_ you changed in the subject line.
 * **Why**: what the intended outcome of the change is (arguably the _most_ important piece of information that should
 go into a message).
 * **How**: if multiple approaches for achieving your goal were available, you also want to explain _why_ you chose the
 used implementation strategy.
-    - Note that you should not explain how your change achieves your goal in your commit message.
+    * Note that you should not explain how your change achieves your goal in your commit message.
       That should be obvious from the code itself.
       If you cannot achieve that clarity with the used programming language, use comments within the code instead.
-    - The commit message is primarily the place for documenting the _why_.
+    * The commit message is primarily the place for documenting the _why_.
 
-
-## Installation
+## 1.1. Installation
 
 You can install this package with pip as follows:
 
 ```sh
-$ python3 -m pip install --user --upgrade commisery
+python3 -m pip install --user --upgrade commisery
 ```
 
-## Usage
+### 1.1.1. Development Installation
+
+For development or to install the latest version from source, you can use the included install script:
+
+```sh
+./install.sh
+```
+
+This script will:
+
+1. Build the package from the current source code
+2. Install it globally using `pipx` (recommended for CLI tools)
+3. Verify the installation
+
+Prerequisites:
+* `pipx` installed (`brew install pipx` on macOS)
+* Python 3.6.5 or higher
+
+The script creates an isolated environment for commisery while making the commands globally available.
+
+## 1.2. Usage
 
 Basic usage instructions:
 
@@ -70,51 +90,53 @@ Commands:
   overview      Lists the accepted Conventional Commit tags and Rules (incl.
 ```
 
-### Create and Commit a new Conventional Commit
+### 1.2.1. Create and Commit a new Conventional Commit
 
 You can use `cm commit` to help you create and commit a Conventional Commit using an interactive wizard:
 
 ![example](./resources/commit_example.png)
 
-### Verify commit messages
+### 1.2.2. Verify commit messages
 
 You can verify single commit messages with the included CLI tool:
 
 ```sh
-$ cm check 8c3349528888a62382afd056eea058843dfb7690
-$ cm check master
-$ cm check :/'refactor'
-$ cm check .git/COMMIT_EDITMSG
-$ cm check my-own-message.txt
+cm check 8c3349528888a62382afd056eea058843dfb7690
+cm check master
+cm check :/'refactor'
+cm check .git/COMMIT_EDITMSG
+cm check my-own-message.txt
 ```
 
 Alternatively, it handles commit-ish revision ranges adhering to the `git rev-list` format:
 
 ```sh
-$ cm check HEAD~..HEAD
-$ cm check HEAD^2~4 ^HEAD^2~6 ^HEAD^3~2
-$ cm check master..feat/my-feature
-$ cm check HEAD@{yesterday}..HEAD
-$ cm check HEAD@{upstream}..HEAD
-$ cm check :/'refactor'..HEAD
-$ cm check 2fff3d8..8c33495
+cm check HEAD~..HEAD
+cm check HEAD^2~4 ^HEAD^2~6 ^HEAD^3~2
+cm check master..feat/my-feature
+cm check HEAD@{yesterday}..HEAD
+cm check HEAD@{upstream}..HEAD
+cm check :/'refactor'..HEAD
+cm check 2fff3d8..8c33495
 ```
 
 Commisery's exit code will be non-zero if it found errors in the given commit message(s).
 
-> **NOTE**: *in order to remain backwards compatible, the command `commisery-verify-msg` can be used as alternative for `cm check`*
+> **NOTE**: _in order to remain backwards compatible, the command `commisery-verify-msg` can be used as alternative for `cm check`_
 
-### Next version for commits
+### 1.2.3. Next version for commits
 
 Commisery can determine the next version, based on Conventional Commit messages since the latest tag.
 The bumping behavior is as follows:
- - breaking changes bump major
- - `feat` types bump minor
- - `fix` types bump patch
+
+* breaking changes bump major
+* `feat` types bump minor
+* `fix` types bump patch
 
 If no bumping commits are found since the latest tag, `cm next-version` will return an empty string on standard output.
 
 For example:
+
 ```
 $ git log --oneline --decorate-refs tags
 3e3eb7b feat: add even better component Y
@@ -128,6 +150,7 @@ $ cm next-version
 The next version (if any) will be printed to standard output, while any informational or error messages will be printed to standard error.
 
 A very basic example of bumping logic that can be used in CI systems:
+
 ```sh
 BUMPED_VERSION=`cm next-version`
 if [ ! -z "$BUMPED_VERSION" ]; then
@@ -135,23 +158,24 @@ if [ ! -z "$BUMPED_VERSION" ]; then
 fi
 ```
 
-### (Pre-) Commit hook
+### 1.2.4. (Pre-) Commit hook
 
 You can use `commisery` as a hook in Git to check messages you wrote by creating a `.git/hooks/commit-msg` file with these contents:
+
 ```sh
 #!/bin/sh
 exec commisery-verify-msg "$@"
 ```
 
-### Configuration
+### 1.2.5. Configuration
 
-### Overview of the current configuration
+### 1.2.6. Overview of the current configuration
 
 You can run `cm overview` to visualize the current configuration, i.e.:
 
 ![example](./resources/overview_example.png)
 
-## Change configuration parameters
+## 1.3. Change configuration parameters
 
 You can configure `commisery` using a YAML-based configuration file, i.e.
 
@@ -165,46 +189,45 @@ disable:
   - C018
 ```
 
-| Item | Default value |Description | 
-| --- | --- | --- |
-| `max-subject-length` | `80` | The maximum length of the subject of the commit message |
-| `tags` | `fix`, `feat`, `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style`, `test`, `improvement` | Additional tags (including description). These tags will not result in a version bump.<br><br>**NOTE:** The tags `feat` and `fix` will automatically be provided |
-| `disable` | `None` | List of rules to disable as part of the checker |
+| Item                 | Default value                                                                                               | Description                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `max-subject-length` | `80`                                                                                                        | The maximum length of the subject of the commit message                                                                                                          |
+| `tags`               | `fix`, `feat`, `build`, `chore`, `ci`, `docs`, `perf`, `refactor`, `revert`, `style`, `test`, `improvement` | Additional tags (including description). These tags will not result in a version bump.<br><br>**NOTE:** The tags `feat` and `fix` will automatically be provided |
+| `disable`            | `None`                                                                                                      | List of rules to disable as part of the checker                                                                                                                  |
 
 By default `commisery` will search for the file `.commisery.yml`.
 You can specify a different file with the `--config` command line argument, i.e.
 
 ```sh
-$ cm --config .conventional-commit-config [COMMAND]
+cm --config .conventional-commit-config [COMMAND]
 ```
 
 Additionally, you can change these parameters using the cli, i.e.:
+
 ```sh
-$ cm --tags example --max-subject-length 120 --disable C001 [COMMAND]
+cm --tags example --max-subject-length 120 --disable C001 [COMMAND]
 ```
 
-
-
-
-## GitHub support
+## 1.4. GitHub support
 
 You can use Commisery based on a GitHub PullRequest by installing the package with the extra `github`:
 
 ```sh
-$ python3 -m pip install --user --upgrade commisery[github]
+python3 -m pip install --user --upgrade commisery[github]
 ```
 
 You can verify the Pull Request title and commit messages with the included CLI tool:
 
 ```sh
-$ commisery-verify-github-pullrequest --token GITHUB_TOKEN --repository owner/repo --pullrequest-id 1
+commisery-verify-github-pullrequest --token GITHUB_TOKEN --repository owner/repo --pullrequest-id 1
 ```
 
 The exit code of that tool will be non-zero if and only if it found errors in the given Pull Request.
 
-## Hopic
+## 1.5. Hopic
 
 Using it as a check in Hopic can be accomplished with a configuration fragment like this:
+
 ```yaml
 phases:
   style:
